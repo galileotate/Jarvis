@@ -1,10 +1,12 @@
 import sys
+import time
 import keyboard
 import os
 import speech_recognition as sr
 import subprocess
 import winsound
 from voice_engine import speak
+import msvcrt
 
 USER = '\033[92m'   # Green
 SYSTEM = '\033[93m' # Yellow
@@ -14,19 +16,33 @@ RESET = '\033[0m'
 open_triggers = ["open", "launch", "start", "run", "execute"]
 lookup_triggers = ["google", "look up","search","look for","find"]
 url_triggers = ["go to", "navigate to","visit"]
-ai_triggers = ["ask", "talk to", "use","talk to jarvis","ask jarvis","use jarvis","chat with jarvis","activate ai","open ai chat","open jarvis chat","jarvis chat","chat jarvis","activate jarvis"]
+ai_triggers = ["ask", "talk to", "use","talk to jarvis","ask jarvis","use jarvis","chat with jarvis","activate ai","open ai chat","open jarvis chat","jarvis chat","chat jarvis","activate jarvis","Jarvis","ai chat","chat ai"]
 
 #Activation Hotkey
 activationHotkey = 'home+scroll lock' # Change this to your desired hotkey combination (e.g., 'ctrl+shift+a')
+textHotkey = 'ctrl+home' # Alternative hotkey for text input
 
 #determines script directory
 script_dir = os.path.dirname(os.path.abspath(__file__))
 
 transcript = ""
+audioInput = True
 
-print(f"{SYSTEM}System: {RESET}Program initialized. " + activationHotkey + " to give a command.")
+print(f"{SYSTEM}System: {RESET}Program initialized. " + activationHotkey + " or " + textHotkey + " to give a command.")
+
+def timed_text_input(prompt, timeout=5):
+    print(prompt, end='', flush=True)
+    while True:
+        if msvcrt.kbhit():
+            return input()
+        time.sleep(0.1)
+        timeout -= 0.1
+        if timeout <= 0:
+            raise TimeoutError("Input timed out.")
 
 def get_transcript():
+    global audioInput
+    audioInput = True
     global transcript
     #gets audio
     r = sr.Recognizer()
@@ -43,6 +59,21 @@ def get_transcript():
         except Exception as e:
             print(f"{SYSTEM}Error: {RESET}{e}")
             transcript = ""
+    dispatch()
+
+def get_text_input():
+    global audioInput
+    audioInput = False
+    print(f"{SYSTEM}System: {RESET}Waiting for text input... Please press enter after typing your command.")
+    winsound.PlaySound(r"C:\Users\galil\OneDrive\Desktop\Jarvis Assistant\Sound Effects\prompt.wav", winsound.SND_FILENAME | winsound.SND_ASYNC)
+    try:
+        user_input = timed_text_input(f"{USER}Enter text: {RESET}", timeout=5)
+        global transcript
+        transcript = user_input.lower()
+    except Exception as e:
+        print(f"{SYSTEM}Error: {RESET}{e}")
+        transcript = ""
+    dispatch()
 
 def programopen():
         #determines child scripts paths
@@ -63,7 +94,7 @@ def aiopen():
     #determines child scripts paths
     aiopen_path = os.path.join(script_dir, "aichat.py")
     print(f"{SYSTEM}System: {RESET}Redirecting to aichat.py")
-    result = subprocess.Popen([sys.executable, aiopen_path, transcript])
+    result = subprocess.run([sys.executable, aiopen_path, transcript, str(audioInput)])
     if result.returncode == 0:
         print(f"{SYSTEM}System: {RESET}aichat.py was terminated. To run any new commands, please use " + activationHotkey + " again.")
 
@@ -74,7 +105,6 @@ def searchopen():
     subprocess.run([sys.executable, searchopen_path, transcript])
 
 def dispatch():
-    get_transcript()
     if any(trigger in transcript for trigger in open_triggers):
         programopen()
     elif any(trigger in transcript for trigger in url_triggers):
@@ -95,5 +125,6 @@ def dispatch():
             print(f"{SYSTEM}System: {RESET}Input too short. Please try again.")
             winsound.PlaySound(r"C:\Users\galil\OneDrive\Desktop\Jarvis Assistant\Sound Effects\error.wav", winsound.SND_FILENAME | winsound.SND_ASYNC)
 
-keyboard.add_hotkey(activationHotkey, dispatch)
+keyboard.add_hotkey(activationHotkey, get_transcript)
+keyboard.add_hotkey(textHotkey, get_text_input) # Alternative hotkey for text input
 keyboard.wait()

@@ -11,10 +11,16 @@ USER = '\033[92m'   # Green
 SYSTEM = '\033[93m' # Yellow
 RESET = '\033[0m'
 
+
+transcript = sys.argv[1] if len(sys.argv) > 1 else True
+audioInput = sys.argv[2].lower() in ('true','1','yes')
+
+print(f"{SYSTEM}Audio Input: {RESET}" + str(audioInput))
+
 # Predefined responses for silence
 silenceResponses = ["Is there something you wanted to ask, sir?", "I'm here when you need me, sir.", "Don't hesitate to ask me anything, sir.", "Feel free to ask me anything, sir.","Sir, I'm ready to assist you whenever you are.","You've gone quiet, sir. I'm still here whenever you need me.","Sir? Are you there?"]
 
-#intro text
+#intro textuser_input
 print("")
 print(f"{SYSTEM}-----Talk to continue chat, or say a termination command to end the session-----{RESET}")
 
@@ -44,7 +50,7 @@ def process_chat(user_input):
             speak ("You've been silent, sir. Terminating session.",False)
             print(f"{SYSTEM}System: {RESET}Session terminated due to inactivity.")
             winsound.PlaySound(r"C:\Users\galil\OneDrive\Desktop\Jarvis Assistant\Sound Effects\error.wav", winsound.SND_FILENAME)
-            sys.exit(0) # Closes the progra
+            sys.exit(0) # Closes the program
         
         selection = random.choice(silenceResponses)
         print(f"{JARVIS}Jarvis: {RESET}" + selection)
@@ -55,7 +61,7 @@ def process_chat(user_input):
     empty_counter = 0
 
     # C. Termination Command
-    if any(cmd in user_input for cmd in ["exit", "goodbye", "stop", "quit","terminate"]):
+    if any(cmd in user_input for cmd in ["exit", "goodbye", "stop", "quit","terminate","shutdown","shut up","shut it","enough","leave","go away"]):
         print(f"{USER}\nUser:{RESET} {user_input}")
         print(f"{JARVIS}Jarvis: {RESET}As you wish, sir. Goodbye.")
         print(f"{SYSTEM}System: {RESET}Session terminated per user request.")
@@ -69,6 +75,8 @@ def process_chat(user_input):
         # 3. Now exit
         sys.exit(0)
 
+    if user_input.endswith(" True") or user_input.endswith(" False"):
+        user_input = user_input.rsplit(" ", 1)[0]
 
     # D. Show the prompt BEFORE response
     print(f"{USER}\nUser: {RESET}{user_input}")
@@ -85,6 +93,7 @@ def process_chat(user_input):
         full_response += content
     print("\n")
     speak(full_response)  # Speak without printing again
+    winsound.PlaySound(r"C:\Users\galil\OneDrive\Desktop\Jarvis Assistant\Sound Effects\prompt.wav", winsound.SND_FILENAME | winsound.SND_ASYNC)
     
     history.append({'role': 'assistant', 'content': full_response})
 
@@ -97,5 +106,8 @@ if __name__ == "__main__":
 
     # 3. Enter Continuous Loop
     while True:
-        follow_up = get_voice()
+        if audioInput == True:
+            follow_up = get_voice()
+        else:
+            follow_up = input(f"{USER}Enter text: {RESET}")
         process_chat(follow_up)
