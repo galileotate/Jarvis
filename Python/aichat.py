@@ -31,7 +31,7 @@ empty_counter = 0  # Track consecutive silences
 def get_voice():
     r = sr.Recognizer()
     with sr.Microphone() as source:
-        r.adjust_for_ambient_noise(source, duration=0.5)
+        r.adjust_for_ambient_noise(source, duration=0.1)
         try:
             # Short timeout so Jarvis doesn't wait forever
             audio = r.listen(source, timeout=5, phrase_time_limit=10)
