@@ -5,6 +5,7 @@ import os
 import speech_recognition as sr
 import subprocess
 import winsound
+from voice_engine import speak
 import msvcrt
 
 USER = '\033[92m'   # Green
@@ -16,7 +17,7 @@ open_triggers = ["open", "launch", "start", "run", "execute"]
 lookup_triggers = ["google", "look up","search","look for"]
 url_triggers = ["go to", "navigate to","visit"]
 ai_triggers = ["ask", "talk to", "use","talk to jarvis","ask jarvis","use jarvis","chat with jarvis","activate ai","open ai chat","open jarvis chat","jarvis chat","chat jarvis","activate jarvis","Jarvis","ai chat","chat ai"]
-search_triggers = ["search files for","find file","search for file","look for file","file search","search files","find files","find"]
+search_triggers = ["search files for","find file","search for file","look for file","file search","search files","find files","find","for"]
 
 #Activation Hotkey
 activationHotkey = 'home+scroll lock' # Change this to your desired hotkey combination (e.g., 'ctrl+shift+a')
@@ -90,6 +91,12 @@ def websiteopen():
     print(f"{SYSTEM}System: {RESET}Redirecting to websiteopen.py")
     subprocess.run([sys.executable, websiteopen_path, transcript])
 
+def fileopen():
+    #determines child scripts paths
+    filesopen_path = os.path.join(script_dir, "filesearch.py")
+    print(f"{SYSTEM}System: {RESET}Redirecting to filesearch.py")
+    subprocess.run([sys.executable, filesopen_path, transcript, str(audioInput)])
+
 def aiopen():
     #determines child scripts paths
     aiopen_path = os.path.join(script_dir, "aichat.py")
@@ -98,34 +105,28 @@ def aiopen():
     if result.returncode == 0:
         print(f"{SYSTEM}System: {RESET}aichat.py was terminated. To run any new commands, please use " + activationHotkey + " again.")
 
-def searchopen():
+def lookupopen():
     #determines child scripts paths
-    searchopen_path = os.path.join(script_dir, "searchopen.py")
-    print(f"{SYSTEM}System: {RESET}Redirecting to searchopen.py")
-    subprocess.run([sys.executable, searchopen_path, transcript])
-
-def fileopen():
-    #determines child scripts paths
-    fileopen_path = os.path.join(script_dir, "filesearch.py")
-    print(f"{SYSTEM}System: {RESET}Redirecting to filesearch.py")
-    subprocess.run([sys.executable, fileopen_path, transcript, str(audioInput)])
+    lookupopen_path = os.path.join(script_dir, "lookupopen.py")
+    print(f"{SYSTEM}System: {RESET}Redirecting to lookupopen.py")
+    subprocess.run([sys.executable, lookupopen_path, transcript])
 
 def dispatch():
-    if any(trigger in transcript for trigger in open_triggers):
+    if any(transcript.startswith(trigger) for trigger in open_triggers):
         programopen()
-    elif any(trigger in transcript for trigger in url_triggers):
+    elif any(transcript.startswith(trigger) for trigger in url_triggers):
         websiteopen()
-    elif any(trigger in transcript for trigger in ai_triggers):
+    elif any(transcript.startswith(trigger) for trigger in ai_triggers):
         aiopen()
-    elif any(trigger in transcript for trigger in lookup_triggers):
-        searchopen()
-    elif any(trigger in transcript for trigger in search_triggers):
+    elif any(transcript.startswith(trigger) for trigger in lookup_triggers):
+        lookupopen()
+    elif any(transcript.startswith(trigger) for trigger in search_triggers):
         fileopen()
     else:
         print(f"{SYSTEM}System: {RESET}No valid trigger word found. Choosing Google search or Jarvis chat based on input length.")
         if len(transcript) < 20 and len(transcript) > 2:
-            print(f"{SYSTEM}System: {RESET}Short input detected. Redirecting to searchopen.py")
-            searchopen()
+            print(f"{SYSTEM}System: {RESET}Short input detected. Redirecting to lookupopen.py")
+            lookupopen()
         elif len(transcript) >= 20:
             print(f"{SYSTEM}System: {RESET}Long input detected. Redirecting to aichat.py")
             aiopen()

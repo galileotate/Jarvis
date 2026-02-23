@@ -75,10 +75,13 @@ def fuzzy_search_index(keyword, index_file):
         if response in ['yes', 'y', 'yeah', 'sure']:
             os.startfile(closest_match)
             speak("Opening.", True)
+            winsound.PlaySound(r"C:\Users\galil\OneDrive\Desktop\Jarvis Assistant\Sound Effects\confirm.wav", winsound.SND_FILENAME | winsound.SND_ASYNC)
         else:
             speak("Search cancelled.", True)
+            winsound.PlaySound(r"C:\Users\galil\OneDrive\Desktop\Jarvis Assistant\Sound Effects\confirm.wav", winsound.SND_FILENAME | winsound.SND_ASYNC)
     else:
         speak(f"I couldn't find any folders matching {keyword}.", True)
+        winsound.PlaySound(r"C:\Users\galil\OneDrive\Desktop\Jarvis Assistant\Sound Effects\error.wav", winsound.SND_FILENAME)
 
     
 
